@@ -101,7 +101,7 @@ function render() {
     if (mode.value && item.mode !== mode.value) return false
     if (skill.value && !item.skills.includes(skill.value)) return false
     const content = [item.title, item.mode, ...item.skills, item.category, ...item.tags.map(t => '#' + t), item.description,
-      item.tip, item.original, item.ko, item.source, item.input?.example].join(' ').toLowerCase()
+      item.tip, item.original, item.ko, item.zh, item.source, item.input?.example].join(' ').toLowerCase()
     return words.every(word => content.includes(word))
   })
   $('#saved').setAttribute('aria-pressed', savedOnly)
@@ -156,7 +156,8 @@ function chooseLanguage(key) {
   language = key
   $('#original').setAttribute('aria-pressed', key === 'original')
   $('#ko').setAttribute('aria-pressed', key === 'ko')
-  $('#prompt').lang = key === 'original' ? 'en' : 'ko'
+  $('#zh').setAttribute('aria-pressed', key === 'zh')
+  $('#prompt').lang = key === 'original' ? 'en' : key
   $('#prompt').textContent = current[key]
 }
 
@@ -173,6 +174,7 @@ $('#example').onclick = () => {
 }
 $('#original').onclick = () => chooseLanguage('original')
 $('#ko').onclick = () => chooseLanguage('ko')
+$('#zh').onclick = () => chooseLanguage('zh')
 $('#copy-full').onclick = () => {
   const text = current[language]
   const entry = context.value.trim()
@@ -203,6 +205,13 @@ function route() {
   $('#title').textContent = item.title
   $('#tip').textContent = item.tip
   $('#source').textContent = item.source ? '출처  ' + item.source : ''
+  if (item.sourceUrl) {
+    const link = document.createElement('a')
+    link.href = item.sourceUrl
+    link.textContent = item.source
+    $('#source').replaceChildren('출처  ', link)
+  }
+  $('#zh').hidden = !item.zh
   setSaveButton($('#detail .save'), item)
   chooseLanguage(item.defaultLang ?? 'ko')
   $('#custom').hidden = !item.input
