@@ -1,3 +1,6 @@
+import { notify, copy } from './clipboard.js'
+const mode = document.querySelector('#mode')
+const skill = document.querySelector('#skill')
 const $ = selector => document.querySelector(selector)
 const items = JSON.parse($('#data').textContent)
 const shelf = $('#results')
@@ -10,48 +13,11 @@ let category = ''
 let savedOnly = false
 let asList = false
 let bookmarks = new Set()
-let current, lastPick, visible, language, toastTimer, returnFocus
+let current, lastPick, visible, language, returnFocus
 try {
   bookmarks = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'))
   asList = localStorage.getItem('prompt-shelf:view') === 'list'
 } catch { /* Private browsing may restrict storage. */ }
-
-function notify(message) {
-  const toast = $('#toast')
-  ;(detail.open ? detail : document.body).append(toast)
-  toast.textContent = message
-  toast.classList.add('show')
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800)
-}
-
-async function copy(text, message) {
-  try {
-    await navigator.clipboard.writeText(text)
-    notify(message)
-  } catch {
-    // Embedded browsers sometimes expose writeText but reject the call.
-    const fallback = document.createElement('textarea')
-    fallback.className = 'sr-only'
-    fallback.readOnly = true
-    fallback.value = text
-    const previous = document.activeElement
-    const parent = detail.open ? detail : document.body
-    parent.append(fallback)
-    fallback.focus({preventScroll: true})
-    fallback.select()
-    let ok = false
-    try { ok = document.execCommand('copy') } catch {}
-    fallback.remove()
-    previous?.focus({preventScroll: true})
-    if (ok) return notify(message)
-    const field = $('#manual textarea')
-    field.value = text
-    $('#manual').showModal()
-    field.focus()
-    field.select()
-  }
-}
 
 function setSaveButton(button, item) {
   const active = bookmarks.has(item.id)
@@ -79,6 +45,8 @@ function setSaveButton(button, item) {
 function makeCard(item) {
   const card = $('#card').content.cloneNode(true)
   card.querySelector('img').src = 'images/' + item.cover
+  card.querySelector('img').loading = item.order <= 2 ? 'eager' : 'lazy'
+  card.querySelector('.meta').textContent = item.category + '  ·  ' + item.mode
   const link = card.querySelector('a')
   link.href = '#' + item.id
   link.textContent = item.title
@@ -92,9 +60,23 @@ function makeCard(item) {
   save.id = 'save-' + item.id
   setSaveButton(save, item)
   const quick = card.querySelector('.quick')
-  quick.setAttribute('aria-label', item.title + ' 원문 복사')
-  quick.onclick = () => copy(item.original, '원문을 복사했어요')
+  const lang = item.defaultLang ?? 'ko'
+  quick.title = (lang === 'ko' ? '한국어' : '영문') + ' 복사'
+  quick.setAttribute('aria-label', item.title + ' ' + quick.title)
+  quick.onclick = () => copy(item[lang], '프롬프트를 복사했어요')
   return card
+}
+
+for (const value of new Set(items.map(p => p.mode))) mode.add(new Option(value))
+for (const value of new Set(items.flatMap(p => p.skills))) skill.add(new Option(value))
+mode.onchange = skill.onchange = render
+$('#filter').onclick = () => {
+  $('#filters').hidden = !$('#filters').hidden
+  $('#filter').setAttribute('aria-expanded', !$('#filters').hidden)
+}
+$('#clear').onclick = () => {
+  mode.value = skill.value = ''
+  render()
 }
 
 const categories = ['', ...new Set(items.map(item => item.category))]
@@ -109,11 +91,16 @@ for (const name of categories) {
 }
 
 function render() {
+  const filters = [mode.value, skill.value].filter(Boolean).length
+  $('#filter span').textContent = filters ? '필터 ' + filters : '필터'
+  $('#filter').classList.toggle('active', filters > 0)
   const pool = items.filter(item => !savedOnly || bookmarks.has(item.id))
   const words = query.value.trim().toLowerCase().split(/\s+/)
   visible = pool.filter(item => {
     if (category && item.category !== category) return false
-    const content = [item.title, item.category, ...item.tags.map(t => '#' + t), item.description,
+    if (mode.value && item.mode !== mode.value) return false
+    if (skill.value && !item.skills.includes(skill.value)) return false
+    const content = [item.title, item.mode, ...item.skills, item.category, ...item.tags.map(t => '#' + t), item.description,
       item.tip, item.original, item.ko, item.source, item.input?.example].join(' ').toLowerCase()
     return words.every(word => content.includes(word))
   })
@@ -131,12 +118,13 @@ function render() {
   if (!visible.length) {
     const noSaved = savedOnly && !pool.length
     $('#empty h2').textContent = noSaved ? '아직 북마크가 없어요' : '일치하는 프롬프트가 없어요'
-    $('#empty p').textContent = noSaved ? '다시 쓰고 싶은 프롬프트의 북마크를 눌러보세요.' : '검색어나 카테고리를 바꿔보세요.'
+    $('#empty p').textContent = noSaved ? '다시 쓰고 싶은 프롬프트의 북마크를 눌러보세요.' : '검색어나 필터를 바꿔보세요.'
   }
 }
 
 function reset(saved) {
   category = ''
+  mode.value = skill.value = ''
   query.value = ''
   savedOnly = saved
   render()
@@ -208,12 +196,15 @@ function route() {
   current = item
   if (!detail.open) returnFocus = document.activeElement === $('#random') ? 'random' : item.id
   document.title = item.title + ' · Prompt Shelf'
-  $('#category').textContent = item.category
+  $('#category').textContent = item.category + '  ·  ' + item.mode
+  $('#skills').textContent = '활용 능력  ·  ' + item.skills.join(' / ')
+  $('#compose').hidden = item.mode === '독립형'
+  $('#compose').href = 'guide.html?use=' + item.id + '#builder'
   $('#title').textContent = item.title
   $('#tip').textContent = item.tip
   $('#source').textContent = item.source ? '출처  ' + item.source : ''
   setSaveButton($('#detail .save'), item)
-  chooseLanguage('original')
+  chooseLanguage(item.defaultLang ?? 'ko')
   $('#custom').hidden = !item.input
   if (item.input) {
     $('.field-title label').textContent = item.input.label

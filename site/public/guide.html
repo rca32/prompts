@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>프롬프트 전략 가이드 · Prompt Shelf</title>
+  <meta name="description" content="GPT-6.3 Astra와 Claude Fable 5.2에 목표, 판단 범위, 추가 관찰, 검증 기준을 알려주는 방법">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Prompt Shelf</a>
+      <nav><a href="./">서재</a><a href="guide.html" aria-current="page">전략 가이드</a></nav>
+      <a class="jump" href="#builder">내 프롬프트 만들기</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <h1>프롬프트 전략 가이드<span>.</span></h1>
+        <p>GPT-6.3 Astra와 Claude Fable 5.2에 어디까지 맡길지 정해 보세요.</p>
+      </div>
+      <img src="images/guide.webp" alt="" width="1350" height="450">
+    </section>
+    <div class="reading">
+      <aside aria-label="가이드 목차">
+        <a href="#shift">달라진 요청 방식</a>
+        <a href="#models">모델별 전략</a>
+        <a href="#types">서재 활용법</a>
+        <a href="#builder">내 프롬프트 만들기</a>
+        <a href="#test">효과 확인하기</a>
+      </aside>
+      <div class="chapters">
+        <section id="shift">
+          <h2>일을 맡길 때, 관찰할 것도 하나 정하세요.</h2>
+          <p>새 웹사이트를 만들면서 AI가 대신 고른 디자인을 알고 싶다면 어떻게 물어볼까요? 구현을 요청할 때 다음 한 문장을 함께 붙여보세요.</p>
+          <blockquote>내가 지정하지 않은 디자인을 결정할 때마다 선택과 대안을 기록하고, 마지막에 내가 다시 고를 만한 것만 보여줘.</blockquote>
+          <p>이 문장에는 세 가지 부탁이 담겨 있습니다. 구현을 계속하고, 직접 판단한 순간을 알아차리고, 나중에 그 선택을 모아서 보여주는 거예요. 이렇게 여러 지시를 이어 가는 능력은 여러 도구를 동시에 실행하는 능력과 다릅니다. <a href="./#design-decisions">서재의 디자인 결정 예시</a>에서 직접 써보세요.</p>
+          <p>완성된 화면만 보고 당시의 선택을 추측하면 실제로 검토하지 않은 대안까지 섞일 수 있어요. 중요한 결정은 작업 중 파일에 남기고, 나중에 제안한 대안과 구별해 달라고 하세요.</p>
+          <h3>이전 프롬프트에서 무엇을 바꿀까요?</h3>
+          <p><a href="https://developers.openai.com/cookbook/examples/gpt4-1_prompting_guide">GPT-4.1 가이드</a>는 도구를 쓸 때와 작업을 계속할 조건을 자세히 적도록 권했습니다. <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.5">GPT-5.5 가이드</a>부터는 원하는 결과와 제약을 주고 실행 방법을 맡기는 방식이 더 강조됐습니다.</p>
+          <p>지금 쓰는 지시에서 결과에 꼭 필요한 규칙은 남기세요. 실행 순서를 세세하게 정한 문장은 하나씩 빼보면서 아래 네 가지가 분명한지 확인해 보세요.</p>
+          <dl class="principles">
+            <div><dt>목표</dt><dd>누가 어떤 일을 할 수 있어야 하나요?</dd></div>
+            <div><dt>판단 범위</dt><dd>어디까지 바꿔도 되고, 언제 물어봐야 하나요?</dd></div>
+            <div><dt>함께 볼 것</dt><dd>작업 도중 어떤 일이 생기면 무엇을 기록할까요?</dd></div>
+            <div><dt>완료 기준</dt><dd>무엇을 직접 확인하면 끝내도 될까요?</dd></div>
+          </dl>
+        </section>
+        <section id="models">
+          <h2>같은 작업도 모델에 맞게 다듬기</h2>
+          <p>“휴대폰에서 서재 검색을 개선해 줘”라는 요청에 한두 문장을 더해 볼게요. 아래 문장은 각 개발사의 가이드를 적용한 예시입니다.</p>
+          <div class="models">
+            <div>
+              <h3>GPT-6.3 Astra</h3>
+              <p>다른 방법을 시도할 여지와 직접 검증할 조건을 줍니다. 긴 작업에 쓰는 지속 모드에서도 결과의 종류나 범위가 바뀌는 지점은 명시하세요.</p>
+              <blockquote>320px 화면에서 검색어와 버튼이 겹치지 않는지 직접 확인해 줘. 첫 방법이 안 되면 다른 배치를 시도해도 돼. 검색 기능을 줄여야 한다면 먼저 물어봐.</blockquote>
+              <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra">OpenAI 공식 가이드</a>
+            </div>
+            <div>
+              <h3>Claude Fable 5.2</h3>
+              <p>기존 코드를 어느 범위까지 손봐도 되는지와 작업을 끝낼 조건을 지정합니다. 특히 작업이 계획 단계에서 멈추거나 승인을 자주 물을 때 유용합니다.</p>
+              <blockquote>검색 영역의 기존 HTML과 CSS를 정리해도 돼. 수정과 320px 화면 테스트까지 진행해 줘. 다른 화면과 공통으로 쓰는 스타일을 바꾸기 전에는 물어봐.</blockquote>
+              <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">Anthropic 공식 가이드</a>
+            </div>
+          </div>
+          <p>새로 활용할 수 있는 입력도 살펴보세요. 예를 들어 <a href="https://openai.com/index/introducing-gpt-6-3-astra/">Astra의 영상·음성 이해 기능</a>을 지원하는 환경에서는 사용 영상을 첨부하고 “검색이 막힌 장면을 시간과 함께 짚어줘”라고 요청할 수 있습니다.</p>
+        </section>
+        <section id="types">
+          <h2>지금 필요한 한 장 고르기</h2>
+          <p>먼저 목적을 고르세요. 각 항목을 누르면 해당 프롬프트와 적용 예시가 열립니다.</p>
+          <div class="examples">
+            <a href="./#five-steps"><b>사고법</b>일 자체를 줄이고 싶을 때</a>
+            <a href="./#design-decisions"><b>관찰</b>AI가 대신 정한 선택이 궁금할 때</a>
+            <a href="./#questions"><b>발견</b>뻔한 조사 결과에서 벗어나고 싶을 때</a>
+            <a href="./#challenge"><b>검증</b>내가 세운 전제가 의심될 때</a>
+            <a href="./#improve"><b>자기 개선</b>초안의 품질을 높이고 싶을 때</a>
+            <a href="./#taste"><b>개인화</b>반복한 피드백에서 취향을 찾을 때</a>
+          </div>
+          <h3>어디에 붙이면 될까요?</h3>
+          <dl class="principles">
+            <div><dt>독립형</dt><dd>새 대화에 프롬프트와 내 문제를 함께 넣습니다.</dd></div>
+            <div><dt>추가형</dt><dd>이미 작성한 요청 끝에 붙입니다. 한 번에 한 가지 관찰부터 시작하세요.</dd></div>
+            <div><dt>지속형</dt><dd>반복할 규칙을 프로젝트 지침으로 둡니다. Codex의 AGENTS.md, Claude Code의 CLAUDE.md가 예입니다. 이전 작업도 참고하려면 기록을 함께 제공하세요.</dd></div>
+          </dl>
+          <p>서재의 필터에서 ‘모델 능력’을 골라보세요. 여러 요청을 함께 처리하려면 복합 작업, 앞서 내린 결정을 계속 참고하려면 장기 맥락 유지, 실제 결과를 점검하려면 자율 검증을 선택하세요. 도구 사용은 파일이나 웹 접근, 멀티모달은 이미지 같은 입력을 활용할 때 유용합니다. 지원 여부는 앱과 권한에 따라 달라져요.</p>
+        </section>
+        <section id="builder">
+          <h2>내 프롬프트 만들기</h2>
+          <p>목표를 적고 함께 맡길 일을 고르세요. 입력은 이 페이지에서만 조합하고 모델에 보내지 않습니다.</p>
+          <form id="plan">
+            <div class="choices">
+              <label>모델<select id="model">
+                <option value="common">공통</option>
+                <option value="astra">GPT-6.3 Astra</option>
+                <option value="fable">Claude Fable 5.2</option>
+              </select></label>
+              <label>함께 맡길 일<select id="addon"><option value="">추가하지 않기</option></select></label>
+            </div>
+            <label>목표<textarea id="goal" rows="2" placeholder="무엇을 누구를 위해 만들까요?" required></textarea></label>
+            <label>판단 범위<textarea id="scope" rows="2" placeholder="허용할 변경과 먼저 물어볼 일을 적어보세요."></textarea></label>
+            <label>완료 기준<textarea id="checks" rows="2" placeholder="확인할 동작이나 필요한 증거를 적어보세요."></textarea></label>
+            <div class="edits"><button type="button" id="sample">검색 화면 예시 넣기</button><button type="reset">초기화</button></div>
+            <h3>복사할 내용</h3>
+            <output id="preview" aria-live="off"></output>
+            <button type="submit" id="copy-full">프롬프트 복사</button>
+          </form>
+        </section>
+        <section id="test">
+          <h2>한 문장이 바꾼 결과 확인하기</h2>
+          <p>같은 모델과 도구 설정으로 새 대화 두 개를 열어 같은 자료를 주세요. 한쪽에만 관찰 문장을 붙인 뒤 아래 세 가지를 비교하세요.</p>
+          <ul>
+            <li>원래 요청한 기능이 두 결과에서 모두 작동하나요?</li>
+            <li>결정 기록을 실제 화면이나 변경된 파일과 대조할 수 있나요?</li>
+            <li>추가 기록 덕분에 직접 바꾸고 싶은 선택을 발견했나요?</li>
+          </ul>
+          <p>예를 들어 북마크가 기기마다 달라진다는 사실을 알게 됐다면, 동기화가 필요한지 결정할 수 있습니다. 다음 행동이 달라지는 문장만 지침에 남겨보세요.</p>
+          <p class="note">다른 일을 하면서 정해진 시점에 지시를 실행하는 능력을 ‘미래기억’이라고 합니다. <a href="https://arxiv.org/abs/2607.12385">PM-Bench 연구</a>에서도 누락이 관찰됐습니다. 이 연구는 여기 소개한 두 모델의 직접 비교가 아닙니다. 중요한 기록은 중간 산출물로 확인하세요.</p>
+          <a href="./">프롬프트 서재 둘러보기</a>
+        </section>
+      </div>
+    </div>
+  </main>
+  <!--clipboard-->
+  <script type="application/json" id="data"><!--collection--></script>
+  <script type="module" src="guide.js"></script>
+</body>
+</html>

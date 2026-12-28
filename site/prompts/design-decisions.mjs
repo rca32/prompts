@@ -1,7 +1,11 @@
 export default {
   order: 2,
+  defaultLang: 'original',
   title: 'AI의 디자인 결정 들여다보기',
-  category: '디자인 · 개발',
+  category: '관찰',
+  mode: '추가형',
+  skills: ['복합 작업', '장기 맥락 유지'],
+  source: 'Thariq (@trq212) · X',
   tags: ['디자인', '바이브코딩', '의사결정'],
   cover: 'balance.webp',
   description: 'AI가 구현하면서 스스로 내린 디자인 결정과 고민했던 대안을 함께 받아보세요. 막연했던 취향을 구체적인 피드백으로 바꿀 수 있습니다.',

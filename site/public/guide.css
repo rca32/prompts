@@ -1,0 +1,64 @@
+.jump { display: inline-block; border-radius: 9px; padding: 12px 17px; font-size: .9375rem; font-weight: 600; color: white; background: var(--ink) }
+.jump:hover { background: #484640 }
+.reading { border-top: 1px solid var(--line); display: grid; grid-template-columns: 23% 1fr; gap: 4%; padding: 44px 0 100px }
+aside { position: sticky; top: 32px; align-self: start; display: flex; flex-direction: column }
+aside a { padding: 12px 16px; font-size: 1.02rem; color: #565652; font-weight: 530; border-left: 2px solid var(--line) }
+aside a[aria-current], aside a:hover { color: #ae390c; border-color: var(--orange); font-weight: 670 }
+.chapters { max-width: 760px; min-width: 0; font-size: 1.085rem; line-height: 1.8; color: #454540 }
+.chapters section { scroll-margin-top: 32px }
+.chapters section + section { margin-top: 52px; padding-top: 48px; border-top: 1px solid var(--line) }
+h2,h3,dt { color: var(--ink) }
+h2 { font-size: 1.8rem }
+h3 { margin: 28px 0 8px; font-size: 1.24rem; letter-spacing: -.034em; line-height: 1.5 }
+.chapters p { margin: 14px 0 }
+.chapters a { font-weight: 600; text-decoration: underline; text-decoration-color: #e59a76; text-underline-offset: 4px; color: #a83b13 }
+.chapters a:hover { text-decoration-color: currentColor }
+blockquote { margin: 24px 0; border-left: 3px solid var(--orange); padding: 18px 24px; color: #32291d; background: #fff0df; font-size: 1.18rem; font-weight: 580; line-height: 1.65 }
+dl { margin: 24px 0 0 }
+dl div { display: flex; border-top: 1px solid var(--line); padding: 13px 0 }
+dt { font-weight: 670; flex: none; width: 122px }
+dd { margin: 0 }
+.models,.examples,.choices { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px }
+.models { margin: 24px 0 }
+.models div { padding: 22px; background: #e8eefb; border-radius: 14px; display: flex; flex-direction: column; font-size: 1rem; line-height: 1.7 }
+.models div+div { background: #fbeadd }
+.models h3, .models p { margin: 0 0 12px }
+.models blockquote { background: none; padding: 16px 0 0; border: 0; border-top: 1px solid #0002; margin: 0 0 20px; font-size: 1rem }
+.models a { font-size: .9375rem; margin-top: auto; color: var(--ink); text-decoration-color: #0004; align-self: start }
+.examples { gap: 0 20px }
+.examples a { border-bottom: 1px solid var(--line); display: flex; gap: 12px; padding: 12px 0; color: var(--ink); font-size: 1rem; font-weight: 500; text-decoration: none }
+.examples a:hover { text-decoration: underline }
+.examples b { min-width: 60px; color: #af3b0d }
+#plan { display: grid; gap: 18px; padding: 26px; background: white; border-radius: 16px; border: 1px solid var(--line); color: var(--ink); font-size: 1rem }
+#plan label { display: grid; gap: 6px; font-weight: 650; min-width: 0 }
+textarea,select { width: 100%; font-weight: 430; line-height: 1.55 }
+.choices { grid-template-columns: 2fr 3fr }
+.edits { display: flex; justify-content: space-between; gap: 8px; font-size: .9375rem }
+#sample { color: #ae390c }
+#plan h3 { margin: 8px 0 -8px; font-size: 1.13rem }
+output { white-space: pre-wrap; background: #f7f6f2; padding: 18px; border-radius: 10px }
+ul { padding-left: 1.2em }
+li::marker { color: var(--orange) }
+.note { color: var(--gray); font-size: 1rem }
+@media(max-width:1000px) {
+  .reading { grid-template-columns: 1fr; padding: 12px 0 60px; gap: 32px }
+  aside { position: static; flex-direction: row; flex-wrap: wrap }
+  aside a { border-left: none; padding: 6px 14px 6px 0; font-size: .94rem }
+  .chapters { margin: auto; width: 100% }
+}
+@media(max-width:730px) {
+  .jump { position: absolute; right: 0; bottom: 6px; padding: 8px 10px; font-size: .875rem }
+  .intro h1 { font-size: clamp(1.25rem,5.7vw,2rem) }
+  .intro img { width: 30%; top: -6px }
+  .chapters { font-size: 1rem; line-height: 1.75 }
+  h2 { font-size: 1.45rem }
+  .models,.examples,.choices { grid-template-columns: minmax(0,1fr) }
+  blockquote { margin: 20px 0; padding: 14px 16px; font-size: 1.05rem }
+  dt { width: 88px }
+  #plan { padding: 16px }
+  .chapters section+section { margin-top: 30px; padding-top: 28px }
+  .reading { gap: 20px }
+}
+@media(max-width:365px) {
+  .jump { position: static; order: 3; margin: 0 0 12px }
+}
