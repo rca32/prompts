@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>프롬프트 전략 가이드 · Prompt Shelf</title>
-  <meta name="description" content="GPT-6.3 Astra와 Claude Fable 5.2에 목표, 판단 범위, 추가 관찰, 검증 기준을 알려주는 방법">
+  <meta name="description" content="GPT-6.3 Astra와 Claude Opus 5.6에 목표, 판단 범위, 추가 관찰, 검증 기준을 알려주는 방법">
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -22,7 +22,7 @@
     <section class="intro">
       <div>
         <h1>프롬프트 전략 가이드<span>.</span></h1>
-        <p>GPT-6.3 Astra와 Claude Fable 5.2에 어디까지 맡길지 정해 보세요.</p>
+        <p>GPT-6.3 Astra와 Claude Opus 5.6에 어디까지 맡길지 정해 보세요.</p>
       </div>
       <img src="images/guide.webp" alt="" width="1350" height="450">
     </section>
@@ -62,10 +62,10 @@
               <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra">OpenAI 공식 가이드</a>
             </div>
             <div>
-              <h3>Claude Fable 5.2</h3>
-              <p>기존 코드를 어느 범위까지 손봐도 되는지와 작업을 끝낼 조건을 지정합니다. 특히 작업이 계획 단계에서 멈추거나 승인을 자주 물을 때 유용합니다.</p>
-              <blockquote>검색 영역의 기존 HTML과 CSS를 정리해도 돼. 수정과 320px 화면 테스트까지 진행해 줘. 다른 화면과 공통으로 쓰는 스타일을 바꾸기 전에는 물어봐.</blockquote>
-              <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">Anthropic 공식 가이드</a>
+              <h3>Claude Opus 5.6</h3>
+              <p>자료 조사에서는 근거가 부족하거나 출처끼리 의견이 갈릴 때 검색 범위를 넓히도록 요청하세요. 개발을 맡길 때는 먼저 보고 싶은 계획과 완료 후 확인할 테스트 결과를 구체적으로 적어보세요.</p>
+              <blockquote>수정 전에 검색 화면에서 무엇을 확인할지 짧게 알려줘. 수정 후 320px과 390px에서 긴 검색어를 입력하고 지워 봐. 화면별로 버튼이 보이는지, 전체 목록이 돌아오는지 알려줘.</blockquote>
+              <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">Anthropic 공식 가이드</a>
             </div>
           </div>
           <p>새로 활용할 수 있는 입력도 살펴보세요. 예를 들어 <a href="https://openai.com/index/introducing-gpt-6-3-astra/">Astra의 영상·음성 이해 기능</a>을 지원하는 환경에서는 사용 영상을 첨부하고 “검색이 막힌 장면을 시간과 함께 짚어줘”라고 요청할 수 있습니다.</p>
@@ -97,7 +97,7 @@
               <label>모델<select id="model">
                 <option value="common">공통</option>
                 <option value="astra">GPT-6.3 Astra</option>
-                <option value="fable">Claude Fable 5.2</option>
+                <option value="opus">Claude Opus 5.6</option>
               </select></label>
               <label>함께 맡길 일<select id="addon"><option value="">추가하지 않기</option></select></label>
             </div>
