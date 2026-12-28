@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Shelf · 나의 프롬프트 서재</title>
+  <meta name="description" content="영감을 주는 프롬프트와 활용 예시를 모아둔 개인 서재">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.7"/><path d="m16.5 16.5 5 5"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21z"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.4-1.7 4.7-3.4m4.5-5.3C15.5 7.5 16.5 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>
+    </symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12.5" height="13" rx="2.5"/><path d="M15.5 5v-.5a2 2 0 0 0-2-2H5a2.5 2.5 0 0 0-2.5 2.5v8.5a2 2 0 0 0 2 2H5"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Prompt Shelf</a>
+      <label class="find">
+        <svg aria-hidden="true"><use href="#search"/></svg>
+        <input id="query" type="search" placeholder="프롬프트 검색" aria-label="프롬프트 검색" autocomplete="off" aria-keyshortcuts="/">
+        <kbd>/</kbd>
+      </label>
+      <button id="saved" aria-pressed="false"><svg aria-hidden="true"><use href="#bookmark"/></svg>북마크</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <h1>나의 프롬프트 서재<span>.</span></h1>
+        <p>생각의 방향을 바꿔준 프롬프트를 모아두고, 필요할 때 꺼내 씁니다.</p>
+      </div>
+      <img src="images/shelf.webp" alt="" width="1080" height="360">
+    </section>
+    <div class="toolbar">
+      <div id="categories" role="group" aria-label="카테고리"></div>
+      <div class="tools">
+        <button id="random" aria-label="랜덤 추천" title="랜덤 추천"><svg aria-hidden="true"><use href="#shuffle"/></svg><span>랜덤 추천</span></button>
+        <div class="views" role="group" aria-label="보기 방식">
+          <button id="cards" title="카드 보기" aria-label="카드 보기"><svg aria-hidden="true"><use href="#grid"/></svg></button>
+          <button id="rows" title="목록 보기" aria-label="목록 보기"><svg aria-hidden="true"><use href="#list"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="count" class="sr-only" role="status"></div>
+    <section id="results" aria-label="프롬프트"></section>
+    <div id="empty" hidden>
+      <h2></h2><p></p><button class="outline" id="reset">전체 보기</button>
+    </div>
+  </main>
+  <template id="card">
+    <article>
+      <img class="cover" alt="" width="1350" height="500">
+      <div class="info">
+        <h2><a></a></h2>
+        <p></p>
+        <div class="actions">
+          <div class="tags"></div>
+          <button class="outline quick" title="원문 복사"><svg aria-hidden="true"><use href="#copy"/></svg>복사</button>
+        </div>
+      </div>
+      <button class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>
+    </article>
+  </template>
+  <dialog id="detail" aria-labelledby="title">
+    <div class="detail-bar">
+      <span id="category"></span>
+      <button class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>
+      <button id="close" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
+    </div>
+    <div class="detail-content">
+      <h2 id="title"></h2>
+      <p id="tip"></p>
+      <div id="custom">
+        <div class="field-title"><label for="context"></label><button id="example">예시 넣기</button></div>
+        <textarea id="context" rows="3"></textarea>
+      </div>
+      <div class="language" role="group" aria-label="프롬프트 언어">
+        <button id="original">원문</button><button id="ko">한국어</button>
+      </div>
+      <p id="prompt"></p>
+      <p id="source"></p>
+    </div>
+    <div class="detail-footer"><button id="copy-full"><svg aria-hidden="true"><use href="#copy"/></svg><span>프롬프트 복사</span></button></div>
+  </dialog>
+  <dialog id="manual" aria-label="직접 복사">
+    <p>자동 복사가 차단됐어요. 아래 내용을 직접 복사하세요.</p>
+    <textarea readonly rows="8" aria-label="복사할 내용"></textarea>
+    <form method="dialog"><button class="outline">닫기</button></form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="application/json" id="data"><!--collection--></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
