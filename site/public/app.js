@@ -1,7 +1,7 @@
-import { notify, copy } from './clipboard.js'
-const mode = document.querySelector('#mode')
-const skill = document.querySelector('#skill')
+const { notify, copy, hideManual } = setupClipboard()
 const $ = selector => document.querySelector(selector)
+const mode = $('#mode')
+const skill = $('#skill')
 const items = JSON.parse($('#data').textContent)
 const shelf = $('#results')
 const query = $('#query')
@@ -9,14 +9,18 @@ const detail = $('#detail')
 const context = $('#context')
 const drafts = new Map()
 const storageKey = 'prompt-shelf:bookmarks'
+const pageSize = 6
+const categories = ['', ...new Set(items.map(item => item.category))]
+let limit = pageSize
 let category = ''
 let savedOnly = false
 let asList = false
+let preferredList = false
 let bookmarks = new Set()
 let current, lastPick, visible, language, returnFocus
 try {
   bookmarks = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'))
-  asList = localStorage.getItem('prompt-shelf:view') === 'list'
+  preferredList = localStorage.getItem('prompt-shelf:view') === 'list'
 } catch { /* Private browsing may restrict storage. */ }
 
 function setSaveButton(button, item) {
@@ -29,9 +33,8 @@ function setSaveButton(button, item) {
     else bookmarks.add(item.id)
     try {
       localStorage.setItem(storageKey, JSON.stringify([...bookmarks]))
-      notify(active ? '북마크에서 삭제했어요' : '북마크에 저장했어요')
     } catch {
-      notify('이 탭을 닫기 전까지만 변경사항이 유지돼요')
+      notify('북마크는 이 탭에서만 유지됩니다')
     }
     if (detail.open) setSaveButton(button, item)
     render()
@@ -46,61 +49,95 @@ function makeCard(item) {
   const card = $('#card').content.cloneNode(true)
   card.querySelector('img').src = 'images/' + item.cover
   card.querySelector('img').loading = item.order <= 2 ? 'eager' : 'lazy'
-  card.querySelector('.meta').textContent = item.category + '  ·  ' + item.mode
   const link = card.querySelector('a')
   link.href = '#' + item.id
+  link.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    openPrompt(item)
+  }
   link.textContent = item.title
   card.querySelector('p').textContent = item.description
-  for (const tag of item.tags) {
-    const span = document.createElement('span')
-    span.textContent = '#' + tag
-    card.querySelector('.tags').append(span)
-  }
   const save = card.querySelector('.save')
   save.id = 'save-' + item.id
   setSaveButton(save, item)
   const quick = card.querySelector('.quick')
   const lang = item.defaultLang ?? 'ko'
-  quick.title = (lang === 'ko' ? '한국어' : '영문') + ' 복사'
-  quick.setAttribute('aria-label', item.title + ' ' + quick.title)
-  quick.onclick = () => copy(item[lang], '프롬프트를 복사했어요')
+  const action = (lang === 'ko' ? '한국어' : '영어') + ' 복사'
+  quick.querySelector('span').textContent = action
+  quick.setAttribute('aria-label', item.title + ' ' + action)
+  quick.onclick = () => copy(item[lang], quick)
   return card
 }
 
 for (const value of new Set(items.map(p => p.mode))) mode.add(new Option(value))
-for (const value of new Set(items.flatMap(p => p.skills))) skill.add(new Option(value))
-mode.onchange = skill.onchange = render
-$('#filter').onclick = () => {
-  $('#filters').hidden = !$('#filters').hidden
-  $('#filter').setAttribute('aria-expanded', !$('#filters').hidden)
+const skillNames = {
+  '멀티모달': '이미지 분석',
+  '자율 검증': '결과 확인',
+  '복합 작업': '여러 작업 처리',
+  '장기 맥락 유지': '이전 내용 기억',
+  '단계별 추론': '단계별 분석'
 }
-$('#clear').onclick = () => {
-  mode.value = skill.value = ''
+for (const value of new Set(items.flatMap(p => p.skills))) {
+  skill.add(new Option(skillNames[value] ?? value, value))
+}
+
+function restoreFilters() {
+  const state = new URLSearchParams(location.search)
+  category = categories.includes(state.get('category')) ? state.get('category') : ''
+  savedOnly = state.get('saved') === '1'
+  query.value = state.get('q') ?? ''
+  restoreSelect(mode, state.get('mode'))
+  restoreSelect(skill, state.get('skill'))
+  asList = state.has('view') ? state.get('view') === 'list' : preferredList
+  limit = pageSize * Math.min(Math.ceil(items.length / pageSize), Math.max(1, parseInt(state.get('page'), 10) || 1))
+  showFilters(Boolean(mode.value || skill.value))
   render()
 }
 
-const categories = ['', ...new Set(items.map(item => item.category))]
+function applyFilters() {
+  limit = pageSize
+  updateUrl({q: query.value, category, saved: savedOnly ? '1' : '', mode: mode.value, skill: skill.value, page: ''})
+  render()
+}
+
+function showFilters(open) {
+  $('#filters').hidden = !open
+  $('#filter').setAttribute('aria-expanded', open)
+}
+
+mode.onchange = skill.onchange = applyFilters
+$('#filter').onclick = () => {
+  showFilters($('#filters').hidden)
+}
+$('#clear').onclick = () => {
+  mode.value = skill.value = ''
+  applyFilters()
+}
+
 for (const name of categories) {
   const button = document.createElement('button')
   button.textContent = name || '전체'
   button.onclick = () => {
     category = name
-    render()
+    applyFilters()
   }
   $('#categories').append(button)
 }
 
 function render() {
-  const filters = [mode.value, skill.value].filter(Boolean).length
-  $('#filter span').textContent = filters ? '필터 ' + filters : '필터'
-  $('#filter').classList.toggle('active', filters > 0)
+  hideManual()
+  const active = Boolean(mode.value || skill.value)
+  $('#filter').classList.toggle('active', active)
+  $('#filter').setAttribute('aria-label', active ? '필터 적용 중' : '필터')
+  $('#clear').disabled = !active
   const pool = items.filter(item => !savedOnly || bookmarks.has(item.id))
   const words = query.value.trim().toLowerCase().split(/\s+/)
   visible = pool.filter(item => {
     if (category && item.category !== category) return false
     if (mode.value && item.mode !== mode.value) return false
     if (skill.value && !item.skills.includes(skill.value)) return false
-    const content = [item.title, item.mode, ...item.skills, item.category, ...item.tags.map(t => '#' + t), item.description,
+    const content = [item.title, item.mode, ...item.skills, ...item.skills.map(s => skillNames[s]), item.category, ...item.tags.map(t => '#' + t), item.description,
       item.tip, item.original, item.ko, item.zh, item.source, item.input?.example].join(' ').toLowerCase()
     return words.every(word => content.includes(word))
   })
@@ -113,25 +150,33 @@ function render() {
   $('#random').disabled = !visible.length
   $('#count').textContent = '프롬프트 ' + visible.length + '개'
   shelf.classList.toggle('list', asList)
-  shelf.replaceChildren(...visible.map(makeCard))
+  shelf.replaceChildren(...visible.slice(0, limit).map(makeCard))
+  $('#more').hidden = visible.length <= limit
   $('#empty').hidden = !!visible.length
   if (!visible.length) {
     const noSaved = savedOnly && !pool.length
-    $('#empty h2').textContent = noSaved ? '아직 북마크가 없어요' : '일치하는 프롬프트가 없어요'
-    $('#empty p').textContent = noSaved ? '다시 쓰고 싶은 프롬프트의 북마크를 눌러보세요.' : '검색어나 필터를 바꿔보세요.'
+    $('#empty h2').textContent = noSaved ? '북마크가 없습니다' : '검색 결과가 없습니다'
   }
 }
 
-function reset(saved) {
+$('#more').onclick = () => {
+  const next = limit
+  limit += pageSize
+  updateUrl({page: limit / pageSize})
+  render()
+  shelf.children[next].querySelector('a').focus({preventScroll: true})
+}
+
+function reset() {
   category = ''
   mode.value = skill.value = ''
   query.value = ''
-  savedOnly = saved
-  render()
+  savedOnly = false
+  applyFilters()
 }
-$('#reset').onclick = () => { reset(false); query.focus() }
-$('#saved').onclick = () => reset(!savedOnly)
-query.oninput = render
+$('#reset').onclick = () => { reset(); query.focus() }
+$('#saved').onclick = () => { savedOnly = !savedOnly; applyFilters() }
+query.oninput = applyFilters
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
       !document.querySelector('dialog[open]') && document.activeElement !== query) {
@@ -142,17 +187,26 @@ document.addEventListener('keydown', event => {
 for (const button of [$('#cards'), $('#rows')]) {
   button.onclick = () => {
     asList = button.id === 'rows'
-    try { localStorage.setItem('prompt-shelf:view', asList ? 'list' : 'grid') } catch {}
+    const view = asList ? 'list' : 'grid'
+    updateUrl({view})
+    preferredList = asList
+    try { localStorage.setItem('prompt-shelf:view', view) } catch {}
     render()
   }
 }
 $('#random').onclick = () => {
   const options = visible.filter(item => item !== lastPick)
   lastPick = options[Math.floor(Math.random() * options.length)] ?? visible[0]
-  location.hash = lastPick.id
+  openPrompt(lastPick)
+}
+
+function openPrompt(item) {
+  history.pushState({fromShelf: true}, '', '#' + item.id)
+  route()
 }
 
 function chooseLanguage(key) {
+  hideManual()
   language = key
   $('#original').setAttribute('aria-pressed', key === 'original')
   $('#ko').setAttribute('aria-pressed', key === 'ko')
@@ -162,9 +216,10 @@ function chooseLanguage(key) {
 }
 
 function updateInput() {
+  hideManual()
   drafts.set(current.id, context.value)
-  $('#example').textContent = context.value ? '지우기' : '예시 넣기'
-  $('#copy-full span').textContent = context.value.trim() ? '입력 내용과 함께 복사' : '프롬프트 복사'
+  $('#example').textContent = context.value ? '입력 지우기' : '예시 넣기'
+  $('#copy-full span').textContent = context.value.trim() ? '입력 포함 복사' : '프롬프트 복사'
 }
 context.oninput = updateInput
 $('#example').onclick = () => {
@@ -172,34 +227,37 @@ $('#example').onclick = () => {
   updateInput()
   context.focus()
 }
-$('#original').onclick = () => chooseLanguage('original')
-$('#ko').onclick = () => chooseLanguage('ko')
-$('#zh').onclick = () => chooseLanguage('zh')
+for (const button of document.querySelectorAll('.language button')) {
+  button.onclick = () => {
+    chooseLanguage(button.id)
+    updateUrl({lang: button.id})
+  }
+}
 $('#copy-full').onclick = () => {
   const text = current[language]
   const entry = context.value.trim()
   const composed = !entry ? text : current.input.position === 'before'
     ? entry + '\n\n' + text : text + ' ' + entry
-  copy(composed, entry ? '입력 내용과 함께 복사했어요' : '프롬프트를 복사했어요')
+  copy(composed, $('#copy-full'))
 }
 
 function route() {
+  hideManual()
   const item = items.find(p => p.id === location.hash.slice(1))
   if (!item) {
     detail.close()
-    document.title = 'Prompt Shelf · 나의 프롬프트 서재'
+    document.title = '프롬프트 서재'
     if (returnFocus) {
       const target = returnFocus === 'random' ? $('#random') : shelf.querySelector('a[href="#' + returnFocus + '"]')
-      ;(target ?? $('#saved')).focus({preventScroll: true})
+      const focusTarget = target ?? $('#saved')
+      focusTarget.focus({preventScroll: true})
       returnFocus = null
     }
     return
   }
   current = item
   if (!detail.open) returnFocus = document.activeElement === $('#random') ? 'random' : item.id
-  document.title = item.title + ' · Prompt Shelf'
-  $('#category').textContent = item.category + '  ·  ' + item.mode
-  $('#skills').textContent = '활용 능력  ·  ' + item.skills.join(' / ')
+  document.title = item.title
   $('#compose').hidden = item.mode === '독립형'
   $('#compose').href = 'guide.html?use=' + item.id + '#builder'
   $('#title').textContent = item.title
@@ -213,11 +271,11 @@ function route() {
   }
   $('#zh').hidden = !item.zh
   setSaveButton($('#detail .save'), item)
-  chooseLanguage(item.defaultLang ?? 'ko')
+  const lang = new URLSearchParams(location.search).get('lang')
+  chooseLanguage(['original', 'ko', 'zh'].includes(lang) && item[lang] ? lang : item.defaultLang ?? 'ko')
   $('#custom').hidden = !item.input
   if (item.input) {
     $('.field-title label').textContent = item.input.label
-    context.placeholder = item.input.placeholder
   }
   context.value = drafts.get(item.id) ?? ''
   updateInput()
@@ -226,9 +284,24 @@ function route() {
 }
 
 function closePrompt() {
-  history.replaceState(null, '', location.pathname + location.search)
+  if (history.state?.fromShelf) return history.back()
+  const url = new URL(location.href)
+  url.hash = ''
+  url.searchParams.delete('lang')
+  history.replaceState(null, '', url)
   route()
 }
+// Click and tap use the native popover. A mouse or keyboard can also preview it.
+const help = $('#help')
+const tip = $('#tip')
+function showTip() {
+  if (!tip.matches(':popover-open')) tip.showPopover()
+}
+help.onpointerenter = event => { if (event.pointerType === 'mouse') showTip() }
+help.onfocus = () => { if (help.matches(':focus-visible')) showTip() }
+help.onblur = () => tip.hidePopover()
+help.onpointerleave = () => { if (!help.matches(':focus')) tip.hidePopover() }
+
 $('#close').onclick = closePrompt
 detail.oncancel = event => { event.preventDefault(); closePrompt() }
 detail.onclick = event => {
@@ -236,6 +309,9 @@ detail.onclick = event => {
   const box = detail.getBoundingClientRect()
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closePrompt()
 }
-window.addEventListener('hashchange', route)
-render()
+window.addEventListener('popstate', () => {
+  if (!location.hash) restoreFilters()
+  route()
+})
+restoreFilters()
 route()

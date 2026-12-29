@@ -7,7 +7,7 @@ export default {
   skills: ['단계별 추론'],
   tags: ['문제해결', '생산성', '자동화'],
   cover: 'road.webp',
-  description: '더 빨리 일할 방법을 찾기 전에, 이 일을 꼭 해야 하는지부터 묻습니다. 불필요한 단계를 없애고 남은 일만 단순화합니다.',
+  description: '불필요한 단계를 찾고 일주일 동안 빼볼 일을 정합니다.',
   tip: '반복되는 업무 하나를 고르고, 누가 무엇을 요청했는지 적어보세요. AI가 먼저 던지는 세 가지 질문에 답한 뒤, 결과표에서 일주일간 빼볼 단계를 하나 정해보세요.',
   original: `You are Elon Musk running his 5-step algorithm on my problem. Strict order, no skipping.
 1) QUESTION: list every requirement, who imposed it, and which ones are dumb.
@@ -27,9 +27,8 @@ My problem:`,
 내 문제:`,
   input: {
     label: '내 고민',
-    placeholder: '시간이 오래 걸리거나 복잡해진 일을 적어보세요.',
     example: '매주 금요일에 팀원 6명의 업무 기록을 모아 보고서와 발표 자료를 만드는 데 3시간이 걸려요. 팀장은 회의에서 일정이 밀린 일만 물어봐요.',
     position: 'after'
   },
-  source: 'Threads · @1dang100.fighter'
+  source: '@1dang100.fighter (Threads)'
 }

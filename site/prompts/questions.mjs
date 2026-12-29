@@ -6,7 +6,7 @@ export default {
   skills: ['복합 작업', '도구 사용'],
   tags: ['리서치', '가설', '질문'],
   cover: 'questions.webp',
-  description: '조사하다 발견한 모순이나 뜻밖의 연결을 다음 질문으로 바꿉니다. 익숙한 답만 반복해서 나올 때 붙여보세요.',
+  description: '조사 중 발견한 모순을 바탕으로 다음 질문을 정합니다.',
   tip: '자료를 읽을 수 있는 환경에서 조사 요청 뒤에 붙이세요. 다음 질문 중 하나를 골라 원래 결론이 달라질지 확인해 보세요.',
   ko: `조사하면서 내 첫 가정을 흔드는 증거, 서로 맞지 않는 자료, 다른 분야와의 뜻밖의 연결을 발견하면 출처와 함께 기록해 줘.
 
@@ -16,7 +16,6 @@ export default {
 Answer my original question first. Then suggest up to three follow-up questions that could change the answer most. For each, cite the finding that prompted it and explain what evidence would change the decision. Skip weak suggestions.`,
   input: {
     label: '조사할 질문',
-    placeholder: '궁금한 주제와 현재 생각을 적어보세요.',
     example: '개발팀의 회의를 줄이면 업무 집중도가 올라갈까? 공개 연구를 살펴보고 다음 분기에 시도할 만한 방법을 추천해 줘.',
     position: 'before'
   }

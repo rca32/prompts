@@ -2,7 +2,9 @@
 
 [나의 프롬프트 서재](https://prompt-shelf-rca32.sacredglobe4096.chatgpt.site)는 필요한 순간에 맞춰 질문을 고르고, 내 상황을 덧붙여 복사하는 개인용 사이트입니다. 링크가 있는 누구나 볼 수 있습니다.
 
-카드의 **복사**는 기본 언어의 문안을 복사합니다. 카드를 열면 활용 팁과 입력 예시를 볼 수 있고, 영어나 한국어를 골라 내 입력과 함께 복사할 수 있습니다. 검색창은 `/`로 열 수 있습니다. 북마크와 보기 방식은 브라우저에 저장됩니다. 입력한 내용은 서버로 보내지 않습니다.
+카드에서 표시된 언어로 바로 복사하거나, 카드를 열고 언어를 선택해 내 입력과 함께 복사할 수 있습니다. 상세 화면에서 물음표를 누르면 활용 팁을 볼 수 있습니다. 검색창은 `/`로 열 수 있습니다.
+
+검색어와 필터, 보기 방식, 더 보기로 펼친 범위, 선택한 언어와 모델은 주소에 반영됩니다. 북마크 목록과 기본 보기 방식은 브라우저에 저장됩니다. 직접 작성한 프롬프트 내용은 주소에 포함하지 않습니다.
 
 [전략 가이드](https://prompt-shelf-rca32.sacredglobe4096.chatgpt.site/guide.html)는 모델별 전략과 비교 방법을 소개합니다. [내 프롬프트 만들기](https://prompt-shelf-rca32.sacredglobe4096.chatgpt.site/guide.html#builder)에서 모델을 선택하면 해당 모델을 위한 문장이 추가됩니다. 이 기능은 브라우저에서 한국어 문안을 조합합니다. 별도의 모델 호출은 없습니다.
 
@@ -24,6 +26,7 @@ Node.js 22 이상에서 별도 패키지 설치 없이 저장소 루트에서 �
 rtk node --check site/public/app.js
 rtk node --check site/public/guide.js
 rtk node --check site/public/clipboard.js
+rtk node --check site/public/url.js
 rtk node site/build.mjs
 rtk python3 -m http.server 4173 --bind 127.0.0.1 --directory site/dist
 ```

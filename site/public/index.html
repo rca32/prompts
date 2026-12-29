@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prompt Shelf · 나의 프롬프트 서재</title>
+  <title>프롬프트 서재</title>
   <meta name="description" content="GPT-6.3 Astra와 Claude Opus 5.6을 위한 프롬프트, 활용 예시와 전략 가이드">
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,31 +25,25 @@
   </svg>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Prompt Shelf</a>
+      <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="Prompt Shelf"></a>
       <nav><a href="./" aria-current="page">서재</a><a href="guide.html">전략 가이드</a></nav>
-      <label class="find">
+      <div class="find">
         <svg aria-hidden="true"><use href="#search"/></svg>
         <input id="query" type="search" placeholder="프롬프트 검색" aria-label="프롬프트 검색" autocomplete="off" aria-keyshortcuts="/">
         <kbd>/</kbd>
-      </label>
+      </div>
       <button id="saved" aria-pressed="false"><svg aria-hidden="true"><use href="#bookmark"/></svg>북마크</button>
     </div>
   </header>
   <main class="wrap">
-    <section class="intro">
-      <div>
-        <h1>나의 프롬프트 서재<span>.</span></h1>
-        <p>Astra 6.3과 Opus 5.6에 일을 맡길 때 요청에 덧붙일 문장을 찾아보세요.</p>
-      </div>
-      <img src="images/shelf.webp" alt="" width="1080" height="360">
-    </section>
+    <h1>프롬프트 서재</h1>
     <div class="toolbar">
       <div id="categories" role="group" aria-label="카테고리"></div>
       <div class="tools">
         <button id="filter" aria-controls="filters" aria-expanded="false">
           <svg aria-hidden="true"><use href="#sliders"/></svg><span>필터</span>
         </button>
-        <button id="random" aria-label="랜덤 추천" title="랜덤 추천"><svg aria-hidden="true"><use href="#shuffle"/></svg><span>랜덤 추천</span></button>
+        <button id="random" aria-label="무작위로 열기" title="무작위로 열기"><svg aria-hidden="true"><use href="#shuffle"/></svg><span>무작위로 열기</span></button>
         <div class="views" role="group" aria-label="보기 방식">
           <button id="cards" title="카드 보기" aria-label="카드 보기"><svg aria-hidden="true"><use href="#grid"/></svg></button>
           <button id="rows" title="목록 보기" aria-label="목록 보기"><svg aria-hidden="true"><use href="#list"/></svg></button>
@@ -57,57 +51,55 @@
       </div>
     </div>
     <div id="filters" hidden>
-      <label>사용 방식<select id="mode"><option value="">모든 방식</option></select></label>
-      <label>모델 능력<select id="skill"><option value="">모든 능력</option></select></label>
-      <button id="clear">초기화</button>
-      <a href="guide.html#types">방식별 사용법</a>
+      <label>사용 방식<select id="mode"><option value="">전체</option></select></label>
+      <label>기능<select id="skill"><option value="">전체</option></select></label>
+      <button id="clear">필터 초기화</button>
+      <a href="guide.html#types">사용 방식 안내</a>
     </div>
     <div id="count" class="sr-only" role="status"></div>
     <section id="results" aria-label="프롬프트"></section>
+    <button id="more" hidden>더 보기</button>
     <div id="empty" hidden>
-      <h2></h2><p></p><button class="outline" id="reset">전체 보기</button>
+      <h2></h2><button id="reset">전체 보기</button>
     </div>
   </main>
   <template id="card">
     <article>
       <img class="cover" alt="" width="1350" height="500">
       <div class="info">
-        <div class="meta"></div>
         <h2><a></a></h2>
         <p></p>
-        <div class="actions">
-          <div class="tags"></div>
-          <button class="outline quick" title="영문 복사"><svg aria-hidden="true"><use href="#copy"/></svg>복사</button>
-        </div>
+        <button class="quick"><svg aria-hidden="true"><use href="#copy"/></svg><span></span></button>
       </div>
       <button class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>
     </article>
   </template>
   <dialog id="detail" aria-labelledby="title">
     <div class="detail-bar">
-      <span id="category"></span>
+      <h2 id="title"></h2>
+      <button id="help" aria-label="활용 팁" aria-describedby="tip" popovertarget="tip" popovertargetaction="show">?</button>
+      <p id="tip" role="tooltip" popover></p>
       <button class="save"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>
       <button id="close" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
     </div>
     <div class="detail-content">
-      <h2 id="title"></h2>
-      <p id="tip"></p>
-      <p id="skills"></p>
       <div id="custom">
         <div class="field-title"><label for="context"></label><button id="example">예시 넣기</button></div>
         <textarea id="context" rows="3"></textarea>
       </div>
       <div class="language" role="group" aria-label="프롬프트 언어">
-        <button id="original">English</button><button id="ko">한국어</button><button id="zh" lang="zh" hidden>中文</button>
+        <button id="original">영어</button><button id="ko">한국어</button><button id="zh" hidden>중국어</button>
       </div>
       <p id="prompt"></p>
       <p id="source"></p>
-      <a id="compose" href="guide.html#builder">이 문장으로 작업 요청 만들기</a>
     </div>
-    <div class="detail-footer"><button id="copy-full"><svg aria-hidden="true"><use href="#copy"/></svg><span>프롬프트 복사</span></button></div>
+    <div class="detail-footer">
+      <a id="compose" href="guide.html#builder">프롬프트 만들기</a>
+      <button id="copy-full"><svg aria-hidden="true"><use href="#copy"/></svg><span>프롬프트 복사</span></button>
+    </div>
   </dialog>
   <!--clipboard-->
   <script type="application/json" id="data"><!--collection--></script>
-  <script type="module" src="app.js"></script>
+  <script type="module"><!--scripts--></script>
 </body>
 </html>
